@@ -1,0 +1,5 @@
+Algorithms and data structures are the foundation of computer science. We define an algorithm as a systematic set of rules for solving computational problems. Data structures, on the other hand, are specialized formats for organizing, processing, and storing data.
+
+Software engineers implement string search procedures to find words in text documents. The most basic approach is the naive string matching algorithm, which compares the pattern to every substring in the text. It resets the pointer upon mismatch, leading to poor efficiency when dealing with massive data streams.
+
+To optimize search times, computer scientists developed Knuth-Morris-Pratt and Rabin-Karp. The Knuth-Morris-Pratt or KMP algorithm analyzes the pattern beforehand to build a prefix table. By storing prefix indices, KMP bypasses unnecessary matches. The Rabin-Karp algorithm uses rolling hashes to compare the pattern with substrings of the text. By checking hash values instead of matching character-by-character, Rabin-Karp achieves high efficiency on average.

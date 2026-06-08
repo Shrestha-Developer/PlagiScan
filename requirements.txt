@@ -1,0 +1,6 @@
+# Plagiarism Detector Using String Matching Algorithms
+# This project uses Python 3 standard library modules only (sys, os, re, time, json).
+# No external pip dependencies are required to run the core CLI program.
+
+# Optional development tools for running automated tests:
+pytest>=7.0.0

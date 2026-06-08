@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plagiarism Detector & String Matching Simulator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="stars-container"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header animate-fade-in">
+            <div class="logo-area">
+                <span class="logo-icon">🔍</span>
+                <div class="logo-text">
+                    <h1>PlagiScan</h1>
+                    <p>DSA String Matching & Plagiarism Visualizer</p>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge badge-kmp">KMP</span>
+                <span class="badge badge-rk">Rabin-Karp</span>
+                <span class="badge badge-naive">Naive Search</span>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="main-grid">
+            <!-- INPUT & CONTROL SECTION -->
+            <section class="card input-section animate-slide-up" style="animation-delay: 0.1s;">
+                <div class="card-header">
+                    <h2><span class="step-num">1</span> Input Documents</h2>
+                    <div class="preset-selector">
+                        <label for="presets">Presets:</label>
+                        <select id="presets">
+                            <option value="patched">Patched Plagiarism (~70% match)</option>
+                            <option value="exact">Exact Verbatim Copy (100% match)</option>
+                            <option value="original">Completely Original (0% match)</option>
+                            <option value="custom">Custom Text (Write your own)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="editor-panes">
+                    <!-- SOURCE DOC -->
+                    <div class="pane">
+                        <div class="pane-header">
+                            <h3>Original Source Text (Reference)</h3>
+                            <span class="word-count" id="source-words">0 words</span>
+                        </div>
+                        <div class="editor-wrapper">
+                            <textarea id="source-text" placeholder="Paste the original reference document here..."></textarea>
+                            <div class="highlight-overlay" id="source-overlay"></div>
+                        </div>
+                    </div>
+
+                    <!-- SUBMITTED DOC -->
+                    <div class="pane">
+                        <div class="pane-header">
+                            <h3>Submitted Document (Check for Plagiarism)</h3>
+                            <span class="word-count" id="submitted-words">0 words</span>
+                        </div>
+                        <div class="editor-wrapper">
+                            <textarea id="submitted-text" placeholder="Paste the document to test for plagiarism here..."></textarea>
+                            <div class="highlight-overlay" id="submitted-overlay"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTROLS -->
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <label for="algorithm-select" class="control-label">Matching Algorithm:</label>
+                        <select id="algorithm-select" class="premium-select">
+                            <option value="kmp">Knuth-Morris-Pratt (KMP) - O(N + M)</option>
+                            <option value="rabin_karp">Rabin-Karp (Rolling Hash) - O(N + M)</option>
+                            <option value="naive">Naive Brute Force - O(N * M)</option>
+                        </select>
+                    </div>
+
+                    <button id="run-btn" class="btn btn-primary btn-glow">
+                        <span class="btn-text">Analyze Documents</span>
+                        <span class="btn-loader hidden"></span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- RESULTS SECTION -->
+            <section class="card results-section animate-slide-up hidden" id="results-card" style="animation-delay: 0.2s;">
+                <div class="card-header">
+                    <h2><span class="step-num">2</span> Analysis Dashboard</h2>
+                    <button class="btn btn-secondary btn-sm" id="reset-btn">Reset</button>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Gauge -->
+                    <div class="dashboard-card gauge-card">
+                        <h3>Plagiarism Score</h3>
+                        <div class="gauge-container">
+                            <svg class="gauge-svg" viewBox="0 0 100 100">
+                                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                                <circle class="gauge-fill" id="score-gauge" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                            </svg>
+                            <div class="gauge-text">
+                                <span id="similarity-score">0%</span>
+                                <span class="gauge-label" id="plagiarism-status">Analyzing</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div class="dashboard-card stats-card">
+                        <h3>Metrics & Performance</h3>
+                        <div class="stats-list">
+                            <div class="stat-item">
+                                <span class="stat-label">Execution Time</span>
+                                <span class="stat-value highlight-cyan" id="stat-time">0.00 ms</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total Sentences Analyzed</span>
+                                <span class="stat-value" id="stat-total">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Plagiarized Sentences</span>
+                                <span class="stat-value highlight-red" id="stat-flagged">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Algorithm Selected</span>
+                                <span class="stat-value highlight-yellow" id="stat-algo">KMP</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empirical Performance Chart -->
+                    <div class="dashboard-card chart-card">
+                        <h3>Empirical Speed Comparison (ms)</h3>
+                        <div class="chart-container">
+                            <div class="bar-chart">
+                                <div class="bar-row">
+                                    <span class="bar-label">Naive</span>
+                                    <div class="bar-wrapper">
+                                        <div class="bar-fill bar-naive-color" id="bar-naive" style="width: 0%;"></div>
+                                    </div>
+                                    <span class="bar-value" id="bar-naive-val">0.0 ms</span>
+                                </div>
+                                <div class="bar-row">
+                                    <span class="bar-label">R-Karp</span>
+                                    <div class="bar-wrapper">
+                                        <div class="bar-fill bar-rk-color" id="bar-rk" style="width: 0%;"></div>
+                                    </div>
+                                    <span class="bar-value" id="bar-rk-val">0.0 ms</span>
+                                </div>
+                                <div class="bar-row">
+                                    <span class="bar-label">KMP</span>
+                                    <div class="bar-wrapper">
+                                        <div class="bar-fill bar-kmp-color" id="bar-kmp" style="width: 0%;"></div>
+                                    </div>
+                                    <span class="bar-value" id="bar-kmp-val">0.0 ms</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="chart-caption">Note: Average time to scan text sentences (lower is better).</p>
+                    </div>
+                </div>
+
+                <!-- MATCHED SENTENCES LIST -->
+                <div class="matched-sentences-area">
+                    <h3>Identified Plagiarized Sentences</h3>
+                    <div class="matched-list" id="matched-list-container">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- INTERACTIVE SIMULATION VISUALIZER -->
+            <section class="card visualizer-section animate-slide-up" style="animation-delay: 0.3s;">
+                <div class="card-header">
+                    <h2><span class="step-num">3</span> Dynamic Algorithm Trace Playground</h2>
+                    <div class="visualizer-algo-select">
+                        <button class="visualizer-tab active" data-algo="kmp">KMP Simulation</button>
+                        <button class="visualizer-tab" data-algo="rk">Rabin-Karp Simulation</button>
+                    </div>
+                </div>
+
+                <div class="visualizer-content">
+                    <p class="visualizer-intro">
+                        Understand the math behind the string matching algorithms in real-time. Enter a short sample text and pattern, and click <strong>Simulate</strong> to trace matching step-by-step.
+                    </p>
+
+                    <!-- VISUALIZER INPUTS -->
+                    <div class="visualizer-inputs">
+                        <div class="vis-input-group">
+                            <label for="vis-text">Source String (Text):</label>
+                            <input type="text" id="vis-text" value="abacadabrabacaba" placeholder="e.g. abacadabrabacaba">
+                        </div>
+                        <div class="vis-input-group">
+                            <label for="vis-pattern">Search Pattern:</label>
+                            <input type="text" id="vis-pattern" value="abacaba" placeholder="e.g. abacaba">
+                        </div>
+                        <div class="vis-control-buttons">
+                            <button id="vis-init-btn" class="btn btn-secondary">Initialize</button>
+                            <button id="vis-play-btn" class="btn btn-primary" disabled>Play</button>
+                            <button id="vis-step-btn" class="btn btn-secondary" disabled>Step Forward</button>
+                            <button id="vis-reset-btn" class="btn btn-secondary">Reset</button>
+                        </div>
+                    </div>
+
+                    <!-- STEP BY STEP SIMULATOR GRAPHICS -->
+                    <div class="vis-display-area">
+                        <!-- Sliding Window Block -->
+                        <div class="vis-window-card">
+                            <h4>String Matching Sliding Window</h4>
+                            
+                            <div class="char-tape-container">
+                                <!-- Text characters -->
+                                <div class="char-tape text-tape" id="text-tape">
+                                    <!-- Populated dynamically -->
+                                </div>
+                                <!-- Pattern characters -->
+                                <div class="char-tape pattern-tape" id="pattern-tape">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data Structure/Math trace block (LPS table for KMP, Hash comparison for Rabin-Karp) -->
+                        <div class="vis-details-grid">
+                            <!-- KMP LPS display -->
+                            <div class="vis-detail-card" id="kmp-table-card">
+                                <h5>KMP Prefix Table (LPS Array)</h5>
+                                <div class="lps-table-wrapper" id="lps-table-container">
+                                    <!-- Populated dynamically -->
+                                </div>
+                                <p class="helper-text">
+                                    <strong>LPS Table:</strong> Tells us the length of the longest proper prefix of the pattern that matches its suffix. When a character mismatch occurs, we jump the pointer to <code>LPS[mismatch_index - 1]</code> instead of restarting from scratch!
+                                </p>
+                            </div>
+
+                            <!-- Rabin-Karp Hash display -->
+                            <div class="vis-detail-card hidden" id="rk-hash-card">
+                                <h5>Rabin-Karp Hashing Information</h5>
+                                <div class="rk-hash-stats">
+                                    <div class="hash-box">
+                                        <span class="hash-box-label">Pattern Hash (Fixed)</span>
+                                        <span class="hash-box-value highlight-yellow" id="hash-pattern-val">-</span>
+                                    </div>
+                                    <div class="hash-box">
+                                        <span class="hash-box-label">Current Text Window Hash</span>
+                                        <span class="hash-box-value highlight-cyan" id="hash-window-val">-</span>
+                                    </div>
+                                </div>
+                                <div class="hash-formula-box">
+                                    <span class="formula-label">Status / Calculation:</span>
+                                    <div class="formula-text" id="hash-formula-text">Press Initialize to compute hashes.</div>
+                                </div>
+                                <p class="helper-text">
+                                    <strong>Rolling Hash:</strong> Rabin-Karp maps substrings to numbers. If the hash values of the text window and pattern match, it triggers character verification. Rolling hashes are computed in $O(1)$ time by subtracting the leading character value and adding the trailing character value.
+                                </p>
+                            </div>
+
+                            <!-- Execution state logs -->
+                            <div class="vis-detail-card logs-card">
+                                <h5>Step Logs</h5>
+                                <div class="vis-logs" id="vis-logs-container">
+                                    <div class="log-entry system-log">Waiting to initialize simulation...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>Designed and Built by a DSA Specialist Portfolio Project | Open Source Academic Project</p>
+        </footer>
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
