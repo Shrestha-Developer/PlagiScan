@@ -1,4 +1,4 @@
-# PlagiMatch: Plagiarism Detector Using String Matching Algorithms
+# PlagiScan: Plagiarism Detector Using String Matching Algorithms
 
 [![Tech Stack](https://img.shields.io/badge/Tech%20Stack-Python%20%7C%20HTML5%20%7C%20CSS3%20%7C%20JavaScript-blue)](https://github.com/)
 [![DSA Algorithms](https://img.shields.io/badge/DSA-KMP%20%7C%20Rabin--Karp%20%7C%20Rolling%20Hash%20%7C%20LPS-purple)](https://github.com/)
